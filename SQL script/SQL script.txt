@@ -1,0 +1,164 @@
+create database insta_db;
+use insta_db;
+
+create table users(
+    username VARCHAR(25) PRIMARY KEY,
+    password VARCHAR(25) NOT NULL,
+    profile_name VARCHAR(25) NOT NULL,
+    profile_picture BLOB,
+    followings INT DEFAULT 0,
+    followers INT DEFAULT 0,
+    posts INT DEFAULT 0,
+    email VARCHAR(50) NOT NULL,
+    bio VARCHAR(1000),
+    time_stamp DATETIME DEFAULT now()
+);
+
+CREATE TABLE posts (
+	post_id INT PRIMARY KEY AUTO_INCREMENT,
+	username VARCHAR(25),
+	photo BLOB NOT NULL,
+    description varchar(100),
+	likes INT DEFAULT 0,
+	comments INT DEFAULT 0,
+    time_stamp DATETIME DEFAULT now(),
+    
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+CREATE TABLE followings (
+	username VARCHAR(25) NOT NULL,
+    following VARCHAR(25) NOT NULL,
+    
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
+    PRIMARY KEY (username, following)
+);
+
+CREATE TABLE likes(
+	post_id INT NOT NULL,
+	likername VARCHAR(25) NOT NULL,
+	time_stamp DATETIME DEFAULT now(),
+    
+    FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE    
+);
+
+CREATE TABLE comments(
+	commentername VARCHAR(25) NOT NULL,
+    comment_id INT PRIMARY KEY AUTO_INCREMENT,
+    post_id INT NOT NULL, 
+    comment_text varchar(100) NOT NULL,
+    time_stamp DATETIME DEFAULT now(),
+    
+    FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE
+);
+
+select * from users;
+select * from posts;
+select * from comments;
+select * from likes;
+select * from followings;
+
+
+---- V2
+
+-- --------------------------------------------------------
+-- USERS
+-- --------------------------------------------------------
+CREATE TABLE users (
+    username VARCHAR(50) PRIMARY KEY,
+    email VARCHAR(120) UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    profile_name VARCHAR(100),
+    profile_picture VARCHAR(255),
+    bio TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- --------------------------------------------------------
+-- POSTS
+-- --------------------------------------------------------
+CREATE TABLE posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    caption TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+-- --------------------------------------------------------
+-- COMMENTS
+-- --------------------------------------------------------
+CREATE TABLE comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    comment TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+-- --------------------------------------------------------
+-- LIKES
+-- --------------------------------------------------------
+CREATE TABLE likes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+-- --------------------------------------------------------
+-- FOLLOWINGS
+-- --------------------------------------------------------
+CREATE TABLE followings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,   -- quien sigue
+    following VARCHAR(50) NOT NULL,  -- a quién sigue
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (following) REFERENCES users(username) ON DELETE CASCADE
+);
+
+-- --------------------------------------------------------
+-- MESSAGES / CHATS
+-- --------------------------------------------------------
+CREATE TABLE messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender VARCHAR(50) NOT NULL,
+    receiver VARCHAR(50) NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (receiver) REFERENCES users(username) ON DELETE CASCADE
+);
+
+-- --------------------------------------------------------
+-- NOTIFICATIONS
+-- --------------------------------------------------------
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,        -- el dueño de la notificación
+    type VARCHAR(20) NOT NULL,            -- like, comment, follow
+    from_user VARCHAR(50) NOT NULL,       -- quién generó la notificación
+    post_id INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (from_user) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+-- --------------------------------------------------------
+-- SESSIONS
+-- --------------------------------------------------------
+CREATE TABLE sessions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    session_token VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NULL,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
